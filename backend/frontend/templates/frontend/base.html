@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Knowledge Platform{% endblock %}</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+    <script>
+        // Global JS Utilities
+        const storeToken = (token) => localStorage.setItem('token', token);
+        const getToken = () => localStorage.getItem('token');
+        const clearToken = () => localStorage.removeItem('token');
+
+        const apiFetch = async (url, options = {}) => {
+            const token = getToken();
+            const headers = { ...options.headers };
+            
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            // Don't set Content-Type if sending FormData (browser handles boundary)
+            if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+                headers['Content-Type'] = 'application/json';
+            }
+
+            const response = await fetch(`/api${url}`, { ...options, headers });
+            
+            if (response.status === 401) {
+                clearToken();
+                window.location.href = '/login/';
+                return;
+            }
+
+            const data = await response.json().catch(() => ({}));
+            return { status: response.status, data };
+        };
+
+        const logout = () => {
+            clearToken();
+            window.location.href = '/login/';
+        };
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans">
+    
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <svg class="w-6 h-6 text-indigo-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+            <a href="/" class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent hover:opacity-80 transition">Knowledge Platform</a>
+        </div>
+        <div id="nav-user" class="hidden flex items-center gap-4 text-sm font-medium text-slate-600">
+            <span id="nav-username"></span>
+            <button onclick="logout()" class="hover:text-red-600 transition">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex w-full">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        // Check auth on load for protected pages
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.location.pathname !== '/login/') {
+                const token = getToken();
+                if (!token) {
+                    window.location.href = '/login/';
+                    return;
+                }
+                
+                // Fetch user profile to display and verify token
+                const { status, data } = await apiFetch('/auth/me/');
+                if (status === 200) {
+                    document.getElementById('nav-user').classList.remove('hidden');
+                    document.getElementById('nav-username').textContent = data.username;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

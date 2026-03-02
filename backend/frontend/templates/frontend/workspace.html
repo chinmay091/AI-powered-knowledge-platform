@@ -1,0 +1,329 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Workspace - Knowledge Platform{% endblock %}
+
+{% block content %}
+<div class="flex-1 flex w-full h-[calc(100vh-65px)] overflow-hidden">
+
+    <!-- Left Panel: Documents -->
+    <div class="w-1/3 min-w-[320px] max-w-md bg-white border-r border-slate-200 flex flex-col h-full">
+        <div class="p-5 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+            <h2 id="ws-title" class="font-bold text-slate-800 text-lg truncate">Workspace</h2>
+            <a href="/" class="text-slate-400 hover:text-indigo-600 transition" title="Back to Dashboard">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+            </a>
+        </div>
+
+        <!-- Upload Form -->
+        <div class="p-4 border-b border-slate-100">
+            <form id="upload-form" class="space-y-3">
+                <div class="flex items-center justify-center w-full">
+                    <label for="file-upload"
+                        class="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-300 border-dashed rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 hover:border-indigo-400 transition">
+                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                            <svg class="w-6 h-6 mb-2 text-slate-500" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                                </path>
+                            </svg>
+                            <p class="text-xs text-slate-500"><span class="font-semibold text-indigo-600">Click to
+                                    upload</span> a document</p>
+                        </div>
+                        <input id="file-upload" type="file" class="hidden" required />
+                    </label>
+                </div>
+                <div id="selected-file" class="hidden text-xs text-slate-600 truncate bg-slate-100 px-2 py-1 rounded">
+                </div>
+                <button type="submit" id="upload-btn"
+                    class="w-full bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium py-2 rounded-lg transition disabled:bg-slate-300">
+                    Upload & Process
+                </button>
+            </form>
+        </div>
+
+        <!-- Document List -->
+        <div class="flex-1 overflow-y-auto p-4 bg-slate-50/50">
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Knowledge Base</h3>
+            <ul id="doc-list" class="space-y-2">
+                <li class="text-center py-4 text-sm text-slate-500 animate-pulse">Loading documents...</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Right Panel: Chat -->
+    <div class="flex-1 flex flex-col h-full bg-slate-50 relative">
+
+        <!-- Chat History -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-6 pb-32">
+
+            <div class="flex items-start gap-4">
+                <div
+                    class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shrink-0 shadow-sm mt-1">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
+                    </svg>
+                </div>
+                <div class="flex flex-col gap-1 max-w-[85%]">
+                    <span class="text-xs font-bold text-slate-500 uppercase ml-1">AI Assistant</span>
+                    <div
+                        class="bg-white px-5 py-3.5 rounded-2xl rounded-tl-sm shadow-sm border border-slate-100 text-slate-800 text-sm leading-relaxed">
+                        Hello! I'm your workspace assistant. I can search through the documents you upload here to
+                        answer your questions.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Chat Input -->
+        <div
+            class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-slate-50 via-slate-50 to-transparent pt-12">
+            <form id="chat-form"
+                class="max-w-4xl mx-auto relative group flex items-end bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
+                <textarea id="chat-input" rows="1"
+                    class="w-full max-h-48 px-5 py-4 resize-none outline-none text-slate-800 placeholder-slate-400 bg-transparent text-base"
+                    placeholder="Ask anything about your documents..."></textarea>
+                <div class="p-2 shrink-0">
+                    <button type="submit" id="send-btn"
+                        class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center transition shadow-sm disabled:bg-slate-300">
+                        <svg class="w-4 h-4 translate-x-[1px] translate-y-[-1px]" fill="none" stroke="currentColor"
+                            stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+            <div class="text-center mt-2 text-xs text-slate-400 font-medium">Powered by Gemini 2.0 Flash</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const workspaceId = window.location.pathname.split('/').filter(Boolean).pop();
+    let currentConversationId = null;
+
+    // UI Helpers
+    const fileInput = document.getElementById('file-upload');
+    const selectedFileLabel = document.getElementById('selected-file');
+    const chatInput = document.getElementById('chat-input');
+    const chatMessages = document.getElementById('chat-messages');
+
+    // Auto-resize textarea
+    chatInput.addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+        if (this.value === '') this.style.height = 'auto'; // Reset
+    });
+
+    // Enter to submit
+    chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+        }
+    });
+
+    // File selection UI
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            selectedFileLabel.textContent = e.target.files[0].name;
+            selectedFileLabel.classList.remove('hidden');
+        } else {
+            selectedFileLabel.classList.add('hidden');
+        }
+    });
+
+    // Load Workspace Title & Documents
+    async function loadWorkspaceData() {
+        // We only have the generic /workspaces/ list, so let's filter
+        const { status: wsStatus, data: wsData } = await apiFetch(`/workspaces/`);
+        if (wsStatus === 200) {
+            const ws = wsData.find(w => w.id === workspaceId);
+            if (ws) document.getElementById('ws-title').textContent = ws.name;
+        }
+
+        loadDocuments();
+    }
+
+    async function loadDocuments() {
+        const { status, data } = await apiFetch(`/documents/?workspace_id=${workspaceId}`);
+        const list = document.getElementById('doc-list');
+
+        if (status === 200) {
+            list.innerHTML = '';
+            if (data.length === 0) {
+                list.innerHTML = `<li class="text-center py-4 text-sm text-slate-400">No documents yet</li>`;
+                return;
+            }
+
+            data.forEach(doc => {
+                const isProcessing = doc.status === 'PENDING' || doc.status === 'PROCESSING';
+                const statusColor = doc.status === 'COMPLETED' ? 'text-green-500' : (doc.status === 'FAILED' ? 'text-red-500' : 'text-amber-500');
+
+                list.innerHTML += `
+                    <li class="bg-white p-3 rounded-lg border border-slate-100 shadow-sm flex flex-col gap-1">
+                        <div class="flex justify-between items-start">
+                            <span class="text-sm font-medium text-slate-700 truncate pr-2" title="${doc.filename}">${doc.filename}</span>
+                            <div class="shrink-0 flex items-center ${statusColor}">
+                                ${isProcessing ? `<svg class="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>` :
+                        `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${doc.status === 'COMPLETED' ? 'M5 13l4 4L19 7' : 'M6 18L18 6M6 6l12 12'}"></path></svg>`}
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center text-xs text-slate-500">
+                            <span>${(doc.file_size / 1024).toFixed(1)} KB</span>
+                            <span class="${statusColor} font-medium">${doc.status}</span>
+                        </div>
+                    </li>
+                `;
+            });
+
+            // Poll if any document is processing
+            if (data.some(d => d.status === 'PENDING' || d.status === 'PROCESSING')) {
+                setTimeout(loadDocuments, 3000); // Check again in 3s
+            }
+        }
+    }
+
+    // Upload Document
+    document.getElementById('upload-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (fileInput.files.length === 0) return;
+
+        const btn = document.getElementById('upload-btn');
+        btn.disabled = true;
+        btn.textContent = 'Uploading...';
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        formData.append('workspace_id', workspaceId);
+
+        const { status, data } = await apiFetch('/documents/upload/', {
+            method: 'POST',
+            body: formData
+        });
+
+        btn.disabled = false;
+        btn.textContent = 'Upload & Process';
+
+        if (status === 201) {
+            fileInput.value = ''; // Reset
+            selectedFileLabel.classList.add('hidden');
+            loadDocuments(); // Refresh list immediately, which will start the polling
+        } else {
+            alert('Upload failed: ' + (data.message || JSON.stringify(data)));
+        }
+    });
+
+    // Chat rendering helpers
+    function appendUserMessage(text) {
+        chatMessages.innerHTML += `
+            <div class="flex items-start gap-4 flex-row-reverse">
+                <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 shrink-0 mt-1 shadow-sm font-bold text-xs uppercase">
+                    ME
+                </div>
+                <div class="flex flex-col gap-1 max-w-[85%] items-end">
+                    <span class="text-xs font-bold text-slate-400 uppercase mr-1">You</span>
+                    <div class="bg-indigo-600 px-5 py-3.5 rounded-2xl rounded-tr-sm shadow-sm text-white text-sm whitespace-pre-wrap leading-relaxed">${text.replace(/</g, "&lt;")}</div>
+                </div>
+            </div>
+        `;
+        scrollToBottom();
+    }
+
+    function appendAssistantMessage(text, sources, isTyping = false, id = null) {
+        let sourcesHtml = '';
+        if (sources && sources.length > 0) {
+            sourcesHtml = `<div class="mt-3 pt-3 border-t border-slate-100/10 flex flex-wrap gap-2">`;
+            sources.forEach(s => {
+                sourcesHtml += `<span class="inline-flex items-center px-2 py-1 rounded text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 truncate max-w-[200px]" title="${s.filename} (Score: ${s.relevance})">
+                    <svg class="w-3 h-3 mr-1 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    ${s.filename}
+                </span>`;
+            });
+            sourcesHtml += `</div>`;
+        }
+
+        const formattedText = text ? text.replace(/\n/g, '<br>').replace(/</g, "&lt;").replace(/&lt;br>/g, '<br>') : '';
+        const typingHtml = isTyping ? `<div class="flex items-center gap-1 h-5"><div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></div><div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:0.2s]"></div><div class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:0.4s]"></div></div>` : '';
+
+        const msgHtml = `
+            <div id="${id || ''}" class="flex items-start gap-4">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shrink-0 shadow-sm mt-1">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                </div>
+                <div class="flex flex-col gap-1 max-w-[85%]">
+                    <span class="text-xs font-bold text-slate-500 uppercase ml-1">AI Assistant</span>
+                    <div class="bg-white px-5 py-3.5 rounded-2xl rounded-tl-sm shadow-sm border border-slate-100 text-slate-800 text-sm leading-relaxed typing-content">
+                        ${formattedText}
+                        ${typingHtml}
+                        ${sourcesHtml}
+                    </div>
+                </div>
+            </div>
+        `;
+
+        if (id && document.getElementById(id)) {
+            document.getElementById(id).outerHTML = msgHtml;
+        } else {
+            chatMessages.innerHTML += msgHtml;
+        }
+        scrollToBottom();
+    }
+
+    function scrollToBottom() {
+        chatMessages.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' });
+    }
+
+    // Send Chat Message
+    document.getElementById('chat-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        // Reset input immediately
+        chatInput.value = '';
+        chatInput.style.height = 'auto'; // Reset auto-resize
+
+        const btn = document.getElementById('send-btn');
+        btn.disabled = true;
+
+        appendUserMessage(text);
+
+        const typingId = 'typing-' + Date.now();
+        appendAssistantMessage(null, null, true, typingId);
+
+        const payload = {
+            message: text,
+            workspace_id: workspaceId
+        };
+        if (currentConversationId) payload.conversation_id = currentConversationId;
+
+        const { status, data } = await apiFetch('/chat/', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+
+        btn.disabled = false;
+
+        if (status === 200) {
+            currentConversationId = data.conversation_id;
+            appendAssistantMessage(data.message.content, data.message.sources, false, typingId);
+        } else {
+            document.getElementById(typingId).outerHTML = ''; // Remove typing
+            appendAssistantMessage(`⚠️ Error: ${data.message || 'Failed to get response'}`, [], false);
+        }
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        if (getToken()) loadWorkspaceData();
+    });
+</script>
+{% endblock %}

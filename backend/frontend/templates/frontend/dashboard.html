@@ -1,0 +1,135 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Dashboard - Knowledge Platform{% endblock %}
+
+{% block content %}
+<div class="flex-1 w-full max-w-6xl mx-auto p-8">
+
+    <div class="flex justify-between items-end mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-800">Your Workspaces</h1>
+            <p class="text-slate-500 mt-1">Manage your knowledge bases and AI assistants.</p>
+        </div>
+        <button onclick="document.getElementById('create-modal').classList.remove('hidden')"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-medium shadow-sm transition flex gap-2 items-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            New Workspace
+        </button>
+    </div>
+
+    <!-- Workspace Grid -->
+    <div id="workspace-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Loading state -->
+        <div class="col-span-full py-12 flex justify-center">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+        </div>
+    </div>
+
+    <!-- Create Modal -->
+    <div id="create-modal"
+        class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-800">Create New Workspace</h3>
+                <button onclick="document.getElementById('create-modal').classList.add('hidden')"
+                    class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+            <form id="create-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Name</label>
+                    <input type="text" id="ws-name" required placeholder="e.g. HR Documents"
+                        oninput="document.getElementById('ws-slug').value = this.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')"
+                        class="w-full px-3 py-2 border border-slate-200 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Slug</label>
+                    <input type="text" id="ws-slug" required placeholder="hr-documents"
+                        class="w-full px-3 py-2 border border-slate-200 rounded-md bg-slate-50 text-slate-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Description</label>
+                    <textarea id="ws-desc" rows="2" placeholder="Optional description"
+                        class="w-full px-3 py-2 border border-slate-200 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"></textarea>
+                </div>
+                <div class="pt-2">
+                    <button type="submit"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-md transition shadow-sm">
+                        Create Workspace
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    async function loadWorkspaces() {
+        const { status, data } = await apiFetch('/workspaces/');
+
+        if (status === 200) {
+            const grid = document.getElementById('workspace-grid');
+            grid.innerHTML = '';
+
+            if (data.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center border-2 border-dashed border-slate-200 rounded-xl bg-slate-50">
+                        <svg class="mx-auto h-12 w-12 text-slate-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        <h3 class="text-sm border-0 font-medium text-slate-900">No workspaces</h3>
+                        <p class="mt-1 text-sm text-slate-500">Get started by creating a new workspace.</p>
+                        <button onclick="document.getElementById('create-modal').classList.remove('hidden')" class="mt-4 text-indigo-600 font-medium hover:text-indigo-500">Create Workspace →</button>
+                    </div>`;
+                return;
+            }
+
+            data.forEach(ws => {
+                grid.innerHTML += `
+                    <a href="/workspace/${ws.id}/" class="block group bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md hover:border-indigo-300 transition cursor-pointer">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="h-10 w-10 bg-indigo-50 rounded-lg flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                            </div>
+                            <span class="text-xs font-medium bg-slate-100 text-slate-600 px-2 py-1 rounded-full">Owner</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 group-hover:text-indigo-600 transition mb-1">${ws.name}</h3>
+                        <p class="text-sm text-slate-500 line-clamp-2">${ws.description || 'No description provided.'}</p>
+                    </a>
+                `;
+            });
+        }
+    }
+
+    document.getElementById('create-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById('ws-name').value;
+        const slug = document.getElementById('ws-slug').value;
+        const description = document.getElementById('ws-desc').value;
+
+        const { status, data } = await apiFetch('/workspaces/', {
+            method: 'POST',
+            body: JSON.stringify({ name, slug, description })
+        });
+
+        if (status === 201) {
+            document.getElementById('create-modal').classList.add('hidden');
+            document.getElementById('create-form').reset();
+            loadWorkspaces();
+        } else {
+            alert('Failed to create workspace: ' + JSON.stringify(data));
+        }
+    });
+
+    // Load workspaces when token is guaranteed to exist
+    document.addEventListener('DOMContentLoaded', () => {
+        if (getToken()) loadWorkspaces();
+    });
+</script>
+{% endblock %}
