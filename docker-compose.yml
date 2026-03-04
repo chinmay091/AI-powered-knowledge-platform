@@ -61,27 +61,7 @@ services:
       - minio_data:/data
     command: server /data --console-address ":9001"
 
-  auth_service:
-    build:
-      context: .
-      dockerfile: services/auth_service/Dockerfile
-    container_name: auth_service
-    ports:
-      - "8000:8000"
-    environment:
-      SECRET_KEY: "django-insecure-dev-key-change-in-production"
-      DEBUG: "True"
-      DB_NAME: postgres
-      DB_USER: postgres
-      DB_PASSWORD: postgres
-      DB_HOST: postgres
-      DB_PORT: "5432"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-  
+
 volumes:
   postgres_data:
   redis_data:
