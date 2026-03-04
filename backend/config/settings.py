@@ -117,7 +117,7 @@ EMBEDDING_MODEL = os.environ.get('EMBEDDING_MODEL', 'all-MiniLM-L6-v2')
 EMBEDDING_DIMENSIONS = int(os.environ.get('EMBEDDING_DIMENSIONS', '384'))
 
 # ===== Gemini LLM =====
-GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', 'AIzaSyDn77TtDkdyonspu6lRsbmOe8lsUC8WnKo')
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash')
 
 # ===== RAG =====
