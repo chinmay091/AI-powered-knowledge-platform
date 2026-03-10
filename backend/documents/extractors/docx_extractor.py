@@ -23,41 +23,39 @@ class DocxExtractor(BaseExtractor):
         doc = DocxDocument(file_path)
         parts = []
 
-        # Walk through the document body in order
-        # doc.element.body contains all paragraphs and tables in document order
+        # Pre-build lookup dicts to avoid O(n²) scanning
+        para_map = {para._element: para for para in doc.paragraphs}
+        table_map = {table._element: table for table in doc.tables}
+
         for element in doc.element.body:
-            tag = element.tag.split('}')[-1]  # strip namespace
+            tag = element.tag.split('}')[-1]
 
             if tag == 'p':
-                # It's a paragraph — find the matching Paragraph object
-                for para in doc.paragraphs:
-                    if para._element is element:
-                        text = para.text.strip()
-                        if not text:
-                            break
+                para = para_map.get(element)
+                if para is None:
+                    continue
+                text = para.text.strip()
+                if not text:
+                    continue
 
-                        # Check if it's a heading
-                        if para.style and para.style.name.startswith('Heading'):
-                            try:
-                                level = int(para.style.name.split()[-1])
-                            except (ValueError, IndexError):
-                                level = 1
-                            prefix = self.HEADING_MAP.get(level, "#" * level)
-                            parts.append(f"{prefix} {text}")
-                        elif para.style and para.style.name == 'Title':
-                            parts.append(f"# {text}")
-                        else:
-                            parts.append(text)
-                        break
+                if para.style and para.style.name.startswith('Heading'):
+                    try:
+                        level = int(para.style.name.split()[-1])
+                    except (ValueError, IndexError):
+                        level = 1
+                    prefix = self.HEADING_MAP.get(level, "#" * level)
+                    parts.append(f"{prefix} {text}")
+                elif para.style and para.style.name == 'Title':
+                    parts.append(f"# {text}")
+                else:
+                    parts.append(text)
 
             elif tag == 'tbl':
-                # It's a table — find the matching Table object
-                for table in doc.tables:
-                    if table._element is element:
-                        md = self._table_to_markdown(table)
-                        if md:
-                            parts.append(md)
-                        break
+                table = table_map.get(element)
+                if table is not None:
+                    md = self._table_to_markdown(table)
+                    if md:
+                        parts.append(md)
 
         return "\n\n".join(parts)
 

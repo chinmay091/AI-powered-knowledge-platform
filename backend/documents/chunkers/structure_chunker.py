@@ -4,7 +4,6 @@ Splits on markdown headings first, then falls back to size-based splitting
 for sections that exceed the max chunk size. Tables and code blocks are kept intact.
 """
 import re
-from .recursive_chunker import RecursiveCharacterChunker
 
 
 class StructureAwareChunker:
@@ -13,10 +12,6 @@ class StructureAwareChunker:
     def __init__(self, max_chunk_size=1500, chunk_overlap=200):
         self.max_chunk_size = max_chunk_size
         self.chunk_overlap = chunk_overlap
-        self.fallback = RecursiveCharacterChunker(
-            chunk_size=max_chunk_size,
-            chunk_overlap=chunk_overlap,
-        )
 
     def chunk(self, text: str) -> list[dict]:
         """Split text into structure-aware chunks with metadata.
@@ -107,24 +102,7 @@ class StructureAwareChunker:
 
     def _split_large_section(self, text: str) -> list[str]:
         """Split a large section while keeping tables and code blocks intact."""
-        # Extract protected blocks (tables and fenced code)
-        protected = []
-        remaining = text
-
-        # Protect fenced code blocks
-        code_pattern = re.compile(r'```.*?```', re.DOTALL)
-        for match in code_pattern.finditer(text):
-            protected.append(("code", match.start(), match.end(), match.group()))
-
-        # Protect markdown tables (consecutive lines starting with |)
-        table_pattern = re.compile(r'(?:^\|.+\|$\n?)+', re.MULTILINE)
-        for match in table_pattern.finditer(text):
-            protected.append(("table", match.start(), match.end(), match.group()))
-
-        # If there are protected blocks that fit within chunk size, keep them whole
-        # For now, use the fallback recursive chunker but try to respect block boundaries
         chunks = []
-        # Split on double newlines first to get natural paragraphs
         paragraphs = re.split(r'\n\n+', text)
         current = []
         current_len = 0

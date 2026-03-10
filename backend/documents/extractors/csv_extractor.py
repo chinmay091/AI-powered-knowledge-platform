@@ -3,7 +3,6 @@ CSV and Excel extractor.
 Converts tabular data to readable text with column headers.
 """
 import csv
-import io
 from .base import BaseExtractor
 
 

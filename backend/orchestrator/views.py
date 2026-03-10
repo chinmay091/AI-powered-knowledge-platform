@@ -65,6 +65,8 @@ class ChatView(APIView):
             "conversation_id": str(conversation.id),
             "message": MessageSerializer(assistant_msg).data,
             "tool_used": result['tool_used'],
+            "confidence": result.get('confidence', 1.0),
+            "validation": result.get('validation', {}),
         }, status=status.HTTP_200_OK)
 
 

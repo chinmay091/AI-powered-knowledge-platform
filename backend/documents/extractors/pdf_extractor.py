@@ -56,9 +56,10 @@ class PDFExtractor(BaseExtractor):
         if not table or len(table) < 2:
             return ""
 
-        # Clean cells
         cleaned = []
         for row in table:
+            if row is None:
+                continue
             cleaned.append([
                 (cell or "").replace("\n", " ").strip() for cell in row
             ])
@@ -66,8 +67,10 @@ class PDFExtractor(BaseExtractor):
         # Build markdown
         header = "| " + " | ".join(cleaned[0]) + " |"
         separator = "| " + " | ".join(["---"] * len(cleaned[0])) + " |"
+        # Normalize row lengths to match header
+        col_count = len(cleaned[0])
         rows = [
-            "| " + " | ".join(row) + " |"
+            "| " + " | ".join((row + [""] * col_count)[:col_count]) + " |"
             for row in cleaned[1:]
         ]
 

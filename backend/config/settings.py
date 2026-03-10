@@ -125,6 +125,15 @@ GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash')
 RAG_TOP_K = int(os.environ.get('RAG_TOP_K', '5'))
 RAG_SCORE_THRESHOLD = float(os.environ.get('RAG_SCORE_THRESHOLD', '0.3'))
 
+# ===== Cache (Redis — same instance as Celery) =====
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': os.environ.get('REDIS_URL', 'redis://localhost:6379/1'),
+    }
+}
+QUERY_CACHE_TTL = int(os.environ.get('QUERY_CACHE_TTL', '3600'))  # 1 hour
+
 # ===== Misc =====
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
