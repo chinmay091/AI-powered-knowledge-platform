@@ -123,7 +123,7 @@ GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash')
 
 # ===== RAG =====
 RAG_TOP_K = int(os.environ.get('RAG_TOP_K', '5'))
-RAG_SCORE_THRESHOLD = float(os.environ.get('RAG_SCORE_THRESHOLD', '0.3'))
+RAG_SCORE_THRESHOLD = float(os.environ.get('RAG_SCORE_THRESHOLD', '0.1'))
 
 # ===== Cache (Redis — same instance as Celery) =====
 CACHES = {

@@ -266,7 +266,7 @@ class Agent:
 
         return {
             "content": answer,
-            "sources": sources,
+            "sources": unique_sources,
             "tool_used": True,
             "confidence": validation['confidence'],
             "validation": {
