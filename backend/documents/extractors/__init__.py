@@ -4,6 +4,7 @@ Extractor registry — maps file extensions to the right extractor.
 from .pdf_extractor import PDFExtractor
 from .docx_extractor import DocxExtractor
 from .text_extractor import TextExtractor
+from .csv_extractor import SpreadsheetExtractor
 
 
 EXTRACTORS = {
@@ -11,6 +12,9 @@ EXTRACTORS = {
     '.docx': DocxExtractor(),
     '.txt': TextExtractor(),
     '.md': TextExtractor(),
+    '.csv': SpreadsheetExtractor(),
+    '.xlsx': SpreadsheetExtractor(),
+    '.xls': SpreadsheetExtractor(),
 }
 
 
