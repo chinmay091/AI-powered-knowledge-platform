@@ -84,6 +84,12 @@ def process_document(self, document_id: str):
         Chunk.objects.bulk_create(chunks)
         vector_store.upsert_vectors(qdrant_points)
 
+        # Populate full-text search vectors (bulk_create skips save())
+        from django.contrib.postgres.search import SearchVector
+        Chunk.objects.filter(document=document).update(
+            search_vector=SearchVector('content', config='english')
+        )
+
         document.status = DocumentStatus.COMPLETED
         document.chunk_count = len(chunks)
         document.save()

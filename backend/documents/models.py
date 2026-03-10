@@ -1,6 +1,8 @@
 import uuid
 from django.db import models
 from django.conf import settings
+from django.contrib.postgres.search import SearchVectorField
+from django.contrib.postgres.indexes import GinIndex
 
 
 class DocumentStatus(models.TextChoices):
@@ -54,11 +56,25 @@ class Chunk(models.Model):
     char_end = models.IntegerField(null=True, blank=True)
     vector_id = models.CharField(max_length=100, blank=True, default='')
 
+    # Full-text search vector (auto-populated on save)
+    search_vector = SearchVectorField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['chunk_index']
         unique_together = ['document', 'chunk_index']
+        indexes = [
+            GinIndex(fields=['search_vector'], name='chunk_search_vector_idx'),
+        ]
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # Update the search vector after saving
+        from django.contrib.postgres.search import SearchVector
+        Chunk.objects.filter(pk=self.pk).update(
+            search_vector=SearchVector('content', config='english')
+        )
 
     def __str__(self):
         return f"Chunk {self.chunk_index} of {self.document.filename}"
