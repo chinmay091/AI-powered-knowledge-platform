@@ -48,6 +48,7 @@ class Chunk(models.Model):
 
     content = models.TextField()
     chunk_index = models.IntegerField()
+    section_title = models.CharField(max_length=500, blank=True, default='')
     page_number = models.IntegerField(null=True, blank=True)
     char_start = models.IntegerField(null=True, blank=True)
     char_end = models.IntegerField(null=True, blank=True)

@@ -11,7 +11,7 @@ from celery import shared_task
 
 from .models import Document, Chunk, DocumentStatus
 from .extractors import get_extractor
-from .chunkers import RecursiveCharacterChunker
+from .chunkers import StructureAwareChunker
 from .embedders import EmbeddingGenerator
 from .storage import StorageClient
 from .vector_store import VectorStore
@@ -41,7 +41,7 @@ def process_document(self, document_id: str):
         raw_text = extractor.extract(temp_path)
 
         # Step 3: Chunk the text
-        chunker = RecursiveCharacterChunker(chunk_size=1000, chunk_overlap=200)
+        chunker = StructureAwareChunker(max_chunk_size=1500, chunk_overlap=200)
         chunk_data = chunker.chunk(raw_text)
 
         # Step 4: Generate embeddings (batch)
@@ -61,6 +61,7 @@ def process_document(self, document_id: str):
                 document=document,
                 content=chunk_info['content'],
                 chunk_index=chunk_info['chunk_index'],
+                section_title=chunk_info.get('section_title', ''),
                 char_start=chunk_info['char_start'],
                 char_end=chunk_info['char_end'],
                 vector_id=vector_id,
@@ -76,6 +77,7 @@ def process_document(self, document_id: str):
                     'chunk_index': i,
                     'content': chunk_info['content'],
                     'filename': document.filename,
+                    'section_title': chunk_info.get('section_title', ''),
                 },
             })
 
