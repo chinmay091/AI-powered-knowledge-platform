@@ -1,3 +1,13 @@
+# Infrastructure services for the Knowledge Platform.
+# The Django backend and Celery worker run locally (not containerized).
+#
+# Usage:
+#   docker compose up -d
+#
+# Then in separate terminals:
+#   Terminal 1: cd backend && python manage.py runserver
+#   Terminal 2: cd backend && celery -A config worker --loglevel=info --pool=solo
+#
 services:
   postgres:
     healthcheck:
