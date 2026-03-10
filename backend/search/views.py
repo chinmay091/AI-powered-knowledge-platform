@@ -10,6 +10,7 @@ from .models import QueryLog
 from .services.retriever import Retriever
 from .services.prompt_builder import PromptBuilder
 from .services.generator import Generator
+from .services.validator import ResponseValidator
 from workspace.models import Workspace, WorkspaceMember
 
 
@@ -56,6 +57,13 @@ class QueryView(APIView):
         # Step 3: Generate answer via Gemini
         generator = Generator()
         generation_result = generator.generate(prompt, system_prompt)
+        # Step 4: Validate the response
+        validator = ResponseValidator()
+        validation = validator.validate(
+            answer=generation_result['answer'],
+            context_chunks=chunks,
+            workspace_id=workspace_id,
+        )
 
         total_ms = int((time.time() - total_start) * 1000)
 
@@ -92,6 +100,11 @@ class QueryView(APIView):
         return Response({
             "answer": generation_result['answer'],
             "sources": sources,
+            "confidence": validation['confidence'],
+            "validation": {
+                "grounded": validation['grounded'],
+                "issues": validation['issues'],
+            },
             "timing": {
                 "retrieval_ms": retrieval_result['time_ms'],
                 "generation_ms": generation_result['time_ms'],

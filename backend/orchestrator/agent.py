@@ -8,6 +8,7 @@ from google.genai import types
 from django.conf import settings
 
 from search.services.retriever import Retriever
+from search.services.validator import ResponseValidator
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +49,7 @@ class Agent:
         self.client = genai.Client(api_key=settings.GEMINI_API_KEY)
         self.model = settings.GEMINI_MODEL
         self.retriever = Retriever()
+        self.validator = ResponseValidator()
 
     def run(self, messages: list[dict], workspace_id: str) -> dict:
         """Run the agent for one turn.
@@ -137,8 +139,34 @@ class Agent:
                     unique_sources.append(s)
                     seen.add(s["document_id"])
 
-            return {"content": answer, "sources": unique_sources, "tool_used": True}
+            # Validate the response
+            validation = self.validator.validate(
+                answer=answer,
+                context_chunks=chunks,
+                workspace_id=workspace_id,
+            )
+
+            # Add disclaimer if confidence is low
+            if validation['confidence'] < 0.4:
+                answer += "\n\n*Note: This answer may not be fully supported by the available documents.*"
+
+            return {
+                "content": answer,
+                "sources": unique_sources,
+                "tool_used": True,
+                "confidence": validation['confidence'],
+                "validation": {
+                    "grounded": validation['grounded'],
+                    "issues": validation['issues'],
+                },
+            }
 
         else:
             # Model answered directly without tools
-            return {"content": response.text, "sources": [], "tool_used": False}
+            return {
+                "content": response.text,
+                "sources": [],
+                "tool_used": False,
+                "confidence": 1.0,
+                "validation": {"grounded": True, "issues": []},
+            }
