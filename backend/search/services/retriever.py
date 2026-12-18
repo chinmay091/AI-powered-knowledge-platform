@@ -10,8 +10,17 @@ from qdrant_client import QdrantClient
 from django.conf import settings
 
 from .keyword_searcher import KeywordSearcher
+from search.metrics import RETRIEVAL_STAGE_SECONDS
 
 logger = logging.getLogger(__name__)
+
+
+def _record(timings, stage: str, start: float):
+    """Record a stage's duration in Prometheus and, if given, in the timings dict (ms)."""
+    seconds = time.perf_counter() - start
+    RETRIEVAL_STAGE_SECONDS.labels(stage).observe(seconds)
+    if timings is not None:
+        timings[stage] = round(seconds * 1000, 2)
 
 
 class Retriever:
@@ -37,10 +46,12 @@ class Retriever:
             top_k: Number of final results to return.
 
         Returns:
-            dict with keys: chunks (list), time_ms (int), search_type (str)
+            dict with keys: chunks (list), time_ms (int), search_type (str),
+            stage_ms (dict of per-stage milliseconds)
         """
         top_k = top_k or settings.RAG_TOP_K
-        start = time.time()
+        start = time.perf_counter()
+        timings = {}
 
         # Run both searches in parallel
         # Fetch more candidates than top_k so RRF has good coverage
@@ -49,8 +60,8 @@ class Retriever:
         # Vector search runs in a worker thread; keyword search (Django ORM) stays on
         # this thread so it reuses this thread's DB connection.
         with ThreadPoolExecutor(max_workers=1) as executor:
-            vector_future = executor.submit(self._vector_search, query, workspace_id, candidate_k)
-            keyword_chunks = self._keyword_search(query, workspace_id, candidate_k)
+            vector_future = executor.submit(self._vector_search, query, workspace_id, candidate_k, timings)
+            keyword_chunks = self._keyword_search(query, workspace_id, candidate_k, timings)
             vector_chunks = vector_future.result()
 
         # Determine search type for logging
@@ -64,21 +75,28 @@ class Retriever:
             search_type = "no_results"
 
         # Merge via Reciprocal Rank Fusion
+        fusion_start = time.perf_counter()
         merged = self._reciprocal_rank_fusion(vector_chunks, keyword_chunks, top_k)
+        _record(timings, "fusion", fusion_start)
 
-        elapsed_ms = int((time.time() - start) * 1000)
+        _record(timings, "total", start)
+        elapsed_ms = int(timings["total"])
 
         logger.info(
             f"Hybrid search: {len(vector_chunks)} vector + {len(keyword_chunks)} keyword "
             f"-> {len(merged)} merged results ({search_type}, {elapsed_ms}ms)"
         )
 
-        return {"chunks": merged, "time_ms": elapsed_ms, "search_type": search_type}
+        return {"chunks": merged, "time_ms": elapsed_ms, "search_type": search_type, "stage_ms": timings}
 
-    def _vector_search(self, query: str, workspace_id: str, top_k: int) -> list[dict]:
+    def _vector_search(self, query: str, workspace_id: str, top_k: int, timings: dict = None) -> list[dict]:
         """Semantic search via Qdrant."""
         try:
+            start = time.perf_counter()
             query_vector = self.model.encode(query).tolist()
+            _record(timings, "embedding", start)
+
+            start = time.perf_counter()
 
             from qdrant_client.models import models
             results = self.client.query_points(
@@ -95,6 +113,7 @@ class Retriever:
                 limit=top_k,
                 score_threshold=settings.RAG_SCORE_THRESHOLD,
             )
+            _record(timings, "qdrant", start)
 
             chunks = []
             for hit in results.points:
@@ -112,10 +131,13 @@ class Retriever:
             logger.warning(f"Vector search failed: {e}")
             return []
 
-    def _keyword_search(self, query: str, workspace_id: str, top_k: int) -> list[dict]:
+    def _keyword_search(self, query: str, workspace_id: str, top_k: int, timings: dict = None) -> list[dict]:
         """Keyword search via Postgres full-text search."""
         try:
-            return self.keyword_searcher.search(query, workspace_id, top_k)
+            start = time.perf_counter()
+            chunks = self.keyword_searcher.search(query, workspace_id, top_k)
+            _record(timings, "postgres_fts", start)
+            return chunks
         except Exception as e:
             logger.warning(f"Keyword search failed: {e}")
             return []

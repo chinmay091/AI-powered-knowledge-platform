@@ -111,3 +111,28 @@ class QueryView(APIView):
                 "total_ms": total_ms,
             }
         }, status=status.HTTP_200_OK)
+
+
+class RetrieveView(APIView):
+    """POST: Hybrid retrieval only, no answer generation. Used by the load tests."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = QuerySerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response({
+                "message": "Invalid query",
+                "errors": serializer.errors
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        workspace_id = str(serializer.validated_data['workspace_id'])
+
+        # Verify workspace membership
+        workspace = get_object_or_404(Workspace, id=workspace_id)
+        if not WorkspaceMember.objects.filter(workspace=workspace, user=request.user).exists():
+            return Response({"message": "Not a member of this workspace"}, status=status.HTTP_403_FORBIDDEN)
+
+        result = Retriever().search(
+            serializer.validated_data['question'], workspace_id, top_k=serializer.validated_data.get('top_k', 5)
+        )
+        return Response(result, status=status.HTTP_200_OK)

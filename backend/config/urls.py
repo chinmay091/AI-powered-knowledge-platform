@@ -1,7 +1,9 @@
 from django.contrib import admin
 from django.urls import path, include
+from .metrics import metrics_view
 
 urlpatterns = [
+    path('metrics', metrics_view),
     path('admin/', admin.site.urls),
     path('api/auth/', include('accounts.urls')),
     path('api/workspaces/', include('workspace.urls')),

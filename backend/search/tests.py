@@ -163,3 +163,35 @@ class TestAnswerCacheIsolation:
             assert plan_b["cached_result"] is None
         finally:
             cache.delete(key_a)
+
+
+# =====================================================
+# Retrieval-only endpoint and /metrics
+# =====================================================
+
+@pytest.mark.django_db
+class TestRetrieveEndpoint:
+
+    def test_outsider_gets_403(self, two_workspaces):
+        from conftest import client_for
+        outsider = User.objects.get(username="bob")
+        response = client_for(outsider).post(
+            "/api/query/retrieve/", {"question": "paid leave days", "workspace_id": str(two_workspaces["ws_a"].id)},
+            format="json",
+        )
+        assert response.status_code == 403
+
+    def test_member_gets_chunks_and_stage_timings(self, two_workspaces):
+        from conftest import client_for
+        alice = User.objects.get(username="alice")
+        response = client_for(alice).post(
+            "/api/query/retrieve/", {"question": "paid leave days", "workspace_id": str(two_workspaces["ws_a"].id)},
+            format="json",
+        )
+        assert response.status_code == 200
+        assert response.data["search_type"] == "hybrid"
+        assert set(response.data["stage_ms"]) == {"embedding", "qdrant", "postgres_fts", "fusion", "total"}
+        assert {c["document_id"] for c in response.data["chunks"]} == {str(two_workspaces["doc_a"].id)}
+
+        metrics = client_for(alice).get("/metrics").content.decode()
+        assert 'retrieval_stage_seconds_count{stage="qdrant"}' in metrics

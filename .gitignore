@@ -80,3 +80,9 @@ Thumbs.db
 backend/media/
 backend/staticfiles/
 C:/tmp/
+
+# Benchmarks
+bench/data/
+bench/*.log
+docker-compose.override.yml
+backend/gunicorn.ctl

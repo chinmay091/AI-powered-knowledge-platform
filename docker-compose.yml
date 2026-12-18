@@ -72,6 +72,77 @@ services:
     command: server /data --console-address ":9001"
 
 
+  # ---- Benchmark stack: docker compose --profile bench up -d --build ----
+  # Backend containers mount the repo, so bench results are written back to ./bench/results.
+  api:
+    profiles: ["bench"]
+    build: .
+    image: knowledge-platform-backend
+    container_name: api
+    command: >
+      sh -c "rm -rf /tmp/prometheus && mkdir -p /tmp/prometheus &&
+             gunicorn config.wsgi --bind 0.0.0.0:8000 --workers ${API_WORKERS:-4}"
+    environment: &backend-env
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      QDRANT_HOST: qdrant
+      MINIO_ENDPOINT: minio:9000
+      REDIS_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus
+    volumes:
+      - .:/repo
+    ports:
+      - "8000:8000"
+    depends_on: [postgres, qdrant, minio]
+
+  worker:
+    profiles: ["bench"]
+    image: knowledge-platform-backend
+    container_name: worker
+    command: celery -A config worker --loglevel=warning --concurrency=${WORKER_CONCURRENCY:-4}
+    environment:
+      <<: *backend-env
+      PROMETHEUS_MULTIPROC_DIR: ""
+    volumes:
+      - .:/repo
+    depends_on: [api, redis]
+
+  prometheus:
+    profiles: ["bench"]
+    image: prom/prometheus:latest
+    container_name: prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--web.enable-remote-write-receiver"]
+    volumes:
+      - ./bench/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
+  grafana:
+    profiles: ["bench"]
+    image: grafana/grafana:latest
+    container_name: grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./bench/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./bench/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus]
+
+  k6:
+    profiles: ["k6"]
+    image: grafana/k6:latest
+    command: ["run", "-o", "experimental-prometheus-rw", "/bench/k6/retrieve.js"]
+    environment:
+      K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
+      K6_PROMETHEUS_RW_TREND_STATS: p(50),p(95),p(99)
+    volumes:
+      - ./bench:/bench
+
 volumes:
   postgres_data:
   redis_data:
