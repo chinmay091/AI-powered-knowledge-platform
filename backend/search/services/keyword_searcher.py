@@ -2,8 +2,6 @@
 Keyword searcher using Postgres full-text search.
 Provides BM25-style keyword matching alongside the vector search.
 """
-import re
-
 from django.contrib.postgres.search import SearchQuery, SearchRank
 from documents.models import Chunk
 
@@ -22,13 +20,7 @@ class KeywordSearcher:
         Returns:
             List of dicts with keys: content, score, document_id, filename, chunk_index
         """
-        # OR the query's words: websearch/plain queries AND every word, so a natural-language
-        # question rarely matched any chunk. Ranking puts chunks matching more words first.
-        # \w+ keeps tsquery operators out of the user's text.
-        words = re.findall(r'\w+', query.lower())
-        if not words:
-            return []
-        search_query = SearchQuery(' | '.join(words), config='english', search_type='raw')
+        search_query = SearchQuery(query, config='english', search_type='websearch')
 
         results = (
             Chunk.objects

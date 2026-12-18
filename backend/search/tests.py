@@ -119,7 +119,8 @@ def two_workspaces(make_workspace, ingest):
 @pytest.mark.django_db
 class TestRetrievalIsolation:
 
-    QUERY = "how many days of paid leave"
+    # Keyword search ANDs every non-stopword term, so every term must be in both documents
+    QUERY = "paid leave days"
 
     @pytest.mark.parametrize("leg", ["_vector_search", "_keyword_search"])
     def test_each_leg_only_returns_own_workspace(self, two_workspaces, leg):
@@ -128,15 +129,6 @@ class TestRetrievalIsolation:
             results = getattr(retriever, leg)(self.QUERY, str(two_workspaces[ws].id), 10)
             assert results, f"{leg} found nothing in {ws}"
             assert {r["document_id"] for r in results} == {str(two_workspaces[doc].id)}
-
-    def test_keyword_search_matches_when_only_some_words_present(self, two_workspaces):
-        # "vacation" and "allowance" appear in neither document; "leave" does
-        results = Retriever()._keyword_search("vacation leave allowance", str(two_workspaces["ws_a"].id), 10)
-        assert {r["document_id"] for r in results} == {str(two_workspaces["doc_a"].id)}
-
-    @pytest.mark.parametrize("query", ["", "!!! & | ()", "the of and"])
-    def test_keyword_search_handles_queries_without_searchable_words(self, two_workspaces, query):
-        assert Retriever()._keyword_search(query, str(two_workspaces["ws_a"].id), 10) == []
 
     def test_hybrid_search_only_returns_own_workspace(self, two_workspaces):
         out = Retriever().search(self.QUERY, str(two_workspaces["ws_b"].id), top_k=10)

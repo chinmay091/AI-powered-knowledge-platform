@@ -1,0 +1,95 @@
+{
+  "benchmark": "retrieval_latency",
+  "commit": "662cde1",
+  "run_at": "2026-12-18T14:53:10+00:00",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "dataset": "BEIR fiqa, distinct queries from queries.jsonl",
+  "warmup_queries": 50,
+  "measured_queries": 1000,
+  "top_k": 5,
+  "concurrency": 1,
+  "cache": "no answer cache on this path; Postgres and Qdrant page caches warm after warm-up",
+  "unit": "ms",
+  "results": {
+    "parallel": {
+      "embedding": {
+        "n": 1000,
+        "mean": 13.19,
+        "p50": 12.62,
+        "p95": 16.27,
+        "p99": 20.48
+      },
+      "qdrant": {
+        "n": 1000,
+        "mean": 10.4,
+        "p50": 10.15,
+        "p95": 12.16,
+        "p99": 14.65
+      },
+      "postgres_fts": {
+        "n": 1000,
+        "mean": 757.04,
+        "p50": 747.12,
+        "p95": 1264.69,
+        "p99": 1423.54
+      },
+      "fusion": {
+        "n": 1000,
+        "mean": 0.05,
+        "p50": 0.05,
+        "p95": 0.07,
+        "p99": 0.09
+      },
+      "total": {
+        "n": 1000,
+        "mean": 758.37,
+        "p50": 748.62,
+        "p95": 1266.0,
+        "p99": 1424.86
+      }
+    },
+    "sequential": {
+      "embedding": {
+        "n": 1000,
+        "mean": 9.5,
+        "p50": 9.24,
+        "p95": 11.53,
+        "p99": 15.12
+      },
+      "qdrant": {
+        "n": 1000,
+        "mean": 9.75,
+        "p50": 9.61,
+        "p95": 11.14,
+        "p99": 13.24
+      },
+      "postgres_fts": {
+        "n": 1000,
+        "mean": 750.98,
+        "p50": 746.66,
+        "p95": 1255.36,
+        "p99": 1394.07
+      },
+      "fusion": {
+        "n": 1000,
+        "mean": 0.03,
+        "p50": 0.03,
+        "p95": 0.05,
+        "p99": 0.07
+      },
+      "total": {
+        "n": 1000,
+        "mean": 770.37,
+        "p50": 765.92,
+        "p95": 1274.9,
+        "p99": 1414.31
+      }
+    }
+  }
+}
