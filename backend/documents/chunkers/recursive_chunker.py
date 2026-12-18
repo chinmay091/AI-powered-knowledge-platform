@@ -40,15 +40,16 @@ class RecursiveCharacterChunker:
 
         return result
 
-    def _split_text(self, text: str) -> list[str]:
+    def _split_text(self, text: str, separators: list[str] = None) -> list[str]:
         """Recursively split text using separator hierarchy."""
+        separators = self.separators if separators is None else separators
         final_chunks = []
-        separator = self.separators[-1]
+        separator, finer = separators[-1], []
 
         # Find the best separator that exists in the text
-        for sep in self.separators:
+        for i, sep in enumerate(separators):
             if sep in text:
-                separator = sep
+                separator, finer = sep, separators[i + 1:]
                 break
 
         splits = text.split(separator) if separator else list(text)
@@ -59,6 +60,15 @@ class RecursiveCharacterChunker:
             piece = split + separator if separator else split
             piece_length = len(piece)
 
+            # A piece longer than the limit on its own: split it with the finer separators
+            if piece_length > self.chunk_size and finer:
+                chunk_text = "".join(current_chunk).strip()
+                if chunk_text:
+                    final_chunks.append(chunk_text)
+                final_chunks.extend(self._split_text(piece, finer))
+                current_chunk, current_length = [], 0
+                continue
+
             if current_length + piece_length > self.chunk_size and current_chunk:
                 chunk_text = "".join(current_chunk).strip()
                 if chunk_text:
@@ -66,7 +76,8 @@ class RecursiveCharacterChunker:
 
                 # Keep overlap by retaining end of current chunk
                 overlap_text = "".join(current_chunk)
-                while len(overlap_text) > self.chunk_overlap and current_chunk:
+                while (len(overlap_text) > self.chunk_overlap
+                       or len(overlap_text) + piece_length > self.chunk_size) and current_chunk:
                     current_chunk.pop(0)
                     overlap_text = "".join(current_chunk)
                 current_length = len(overlap_text)

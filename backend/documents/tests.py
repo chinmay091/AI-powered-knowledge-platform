@@ -175,3 +175,55 @@ class TestDocumentApiIsolation:
         new_key = Document.objects.exclude(id=doc_a.id).get().file_key
         assert new_key.startswith(f"{two_tenants['ws_a'].id}/")
         assert minio_count(new_key) == 1
+
+
+# =====================================================
+# Chunk size limit (no services needed)
+# =====================================================
+
+class TestChunkSizeLimit:
+    MAX = 1500
+
+    @pytest.fixture
+    def chunker(self):
+        from documents.chunkers import StructureAwareChunker
+        return StructureAwareChunker(max_chunk_size=self.MAX, chunk_overlap=200)
+
+    def assert_within_limit(self, chunks, text):
+        assert chunks
+        for c in chunks:
+            assert len(c["content"]) <= self.MAX
+            assert 0 <= c["char_start"] <= c["char_end"] <= len(text)
+        assert [c["chunk_index"] for c in chunks] == list(range(len(chunks)))
+
+    def test_single_long_paragraph_is_split(self, chunker):
+        sentences = [f"Sentence {i} talks about index funds and fees." for i in range(150)]
+        text = " ".join(sentences)
+        chunks = chunker.chunk(text)
+        self.assert_within_limit(chunks, text)
+        joined = " ".join(c["content"] for c in chunks)
+        assert all(s in joined for s in sentences)
+
+    def test_word_without_spaces_longer_than_limit_is_split(self, chunker):
+        text = "x" * 4000
+        self.assert_within_limit(chunker.chunk(text), text)
+
+    def test_large_table_split_by_rows_with_header(self, chunker):
+        header = "| post_id | text |\n| --- | --- |"
+        rows = [f"| {i} | row {i} about dividend tax and brokerage accounts |" for i in range(200)]
+        text = header + "\n" + "\n".join(rows)
+        chunks = chunker.chunk(text)
+        self.assert_within_limit(chunks, text)
+        assert len(chunks) > 1
+        assert all(c["content"].startswith(header) for c in chunks)
+        assert sum(c["content"].count("| row ") for c in chunks) == len(rows)
+
+    def test_table_row_longer_than_limit_is_split(self, chunker):
+        header = "| post_id | text |\n| --- | --- |"
+        text = header + "\n| 1 | " + "A long answer sentence. " * 150 + "|"
+        self.assert_within_limit(chunker.chunk(text), text)
+
+    def test_small_text_stays_one_chunk(self, chunker):
+        text = "# Title\nA short section."
+        chunks = chunker.chunk(text)
+        assert len(chunks) == 1 and chunks[0]["content"] == text

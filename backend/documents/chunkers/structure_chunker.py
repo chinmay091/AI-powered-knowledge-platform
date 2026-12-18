@@ -1,9 +1,13 @@
 """
 Structure-aware text chunker.
 Splits on markdown headings first, then falls back to size-based splitting
-for sections that exceed the max chunk size. Tables and code blocks are kept intact.
+for sections that exceed the max chunk size. Tables and code blocks are kept intact
+unless they exceed the max chunk size: tables are then split by rows (header repeated),
+code blocks by lines.
 """
 import re
+
+from .recursive_chunker import RecursiveCharacterChunker
 
 
 class StructureAwareChunker:
@@ -12,6 +16,7 @@ class StructureAwareChunker:
     def __init__(self, max_chunk_size=1500, chunk_overlap=200):
         self.max_chunk_size = max_chunk_size
         self.chunk_overlap = chunk_overlap
+        self._splitter = RecursiveCharacterChunker(chunk_size=max_chunk_size, chunk_overlap=chunk_overlap)
 
     def chunk(self, text: str) -> list[dict]:
         """Split text into structure-aware chunks with metadata.
@@ -48,7 +53,13 @@ class StructureAwareChunker:
                 # Section too large — protect tables and code blocks, then split the rest
                 sub_chunks = self._split_large_section(section_text)
                 for sub in sub_chunks:
-                    char_start = text.find(sub, max(result[-1]["char_end"] - self.chunk_overlap, 0) if result else 0)
+                    search_from = max(result[-1]["char_end"] - self.chunk_overlap, 0) if result else 0
+                    char_start = text.find(sub, search_from)
+                    if char_start == -1:
+                        # Table piece with its header repeated: not contiguous in the source, so
+                        # anchor the span on its last row instead
+                        last_line = sub.rsplit("\n", 1)[-1]
+                        char_start = text.find(last_line, search_from) + len(last_line) - len(sub)
                     result.append({
                         "content": sub,
                         "chunk_index": chunk_index,
@@ -124,8 +135,17 @@ class StructureAwareChunker:
                     chunks.append("\n\n".join(current))
                     current = []
                     current_len = 0
-                # Add the protected block as its own chunk
-                chunks.append(para)
+                # Add the protected block as its own chunk(s)
+                chunks.extend(self._split_protected(para))
+                continue
+
+            if len(para) > self.max_chunk_size:
+                # One paragraph longer than the limit: split it at line, sentence or word boundaries
+                if current:
+                    chunks.append("\n\n".join(current))
+                    current = []
+                    current_len = 0
+                chunks.extend(c["content"] for c in self._splitter.chunk(para))
                 continue
 
             if current_len + len(para) + 2 > self.max_chunk_size and current:
@@ -142,3 +162,32 @@ class StructureAwareChunker:
             chunks.append("\n\n".join(current))
 
         return chunks
+
+    def _split_protected(self, block: str) -> list[str]:
+        """Keep a table or code block whole if it fits; otherwise split tables by rows,
+        repeating the header in every piece, and code blocks by lines."""
+        if len(block) <= self.max_chunk_size:
+            return [block]
+        if not block.startswith('|'):
+            return [c["content"] for c in self._splitter.chunk(block)]
+
+        lines = block.split('\n')
+        has_separator = len(lines) > 1 and re.fullmatch(r'\|[\s\-:|]*\|', lines[1].strip())
+        header = '\n'.join(lines[:2] if has_separator else lines[:1])
+        rows = lines[2:] if has_separator else lines[1:]
+        budget = self.max_chunk_size - len(header) - 1
+        if budget < self.max_chunk_size // 3:  # header too large to repeat
+            header, budget = '', self.max_chunk_size
+
+        pieces, current = [], []
+        for row in rows:
+            row_parts = [row] if len(row) <= budget else [c["content"] for c in
+                         RecursiveCharacterChunker(chunk_size=budget, chunk_overlap=0).chunk(row)]
+            for part in row_parts:
+                if current and len('\n'.join(current)) + 1 + len(part) > budget:
+                    pieces.append(current)
+                    current = []
+                current.append(part)
+        if current:
+            pieces.append(current)
+        return ['\n'.join(([header] if header else []) + p) for p in pieces]
