@@ -1,0 +1,37 @@
+{
+  "benchmark": "ingestion_concurrency4",
+  "commit": "21e987d",
+  "run_at": "2026-12-18T15:26:27+00:00",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "dataset": "30 files built from BEIR fiqa posts (25 posts per file)",
+  "files": 30,
+  "bytes": 891408,
+  "chunks": 683,
+  "by_type": {
+    "docx": {
+      "files": 10,
+      "chunks": 316
+    },
+    "pdf": {
+      "files": 10,
+      "chunks": 197
+    },
+    "csv": {
+      "files": 10,
+      "chunks": 170
+    }
+  },
+  "failed": [],
+  "worker_concurrency": 4,
+  "warmup": "4 files, one per worker process, not timed",
+  "seconds": 16.89,
+  "files_per_sec": 1.78,
+  "chunks_per_sec": 40.4,
+  "timed_span": "first task enqueued to last document finished (Celery + extract + chunk + embed + store)"
+}

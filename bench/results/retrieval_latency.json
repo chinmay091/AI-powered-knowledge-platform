@@ -1,0 +1,95 @@
+{
+  "benchmark": "retrieval_latency",
+  "commit": "76a8b55",
+  "run_at": "2026-12-18T15:11:42+00:00",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "dataset": "BEIR fiqa, distinct queries from queries.jsonl",
+  "warmup_queries": 50,
+  "measured_queries": 1000,
+  "top_k": 5,
+  "concurrency": 1,
+  "cache": "no answer cache on this path; Postgres and Qdrant page caches warm after warm-up",
+  "unit": "ms",
+  "results": {
+    "parallel": {
+      "embedding": {
+        "n": 1000,
+        "mean": 11.18,
+        "p50": 11.03,
+        "p95": 13.1,
+        "p99": 14.97
+      },
+      "qdrant": {
+        "n": 1000,
+        "mean": 9.79,
+        "p50": 9.68,
+        "p95": 11.19,
+        "p99": 11.96
+      },
+      "postgres_fts": {
+        "n": 1000,
+        "mean": 11.43,
+        "p50": 6.62,
+        "p95": 18.82,
+        "p99": 153.07
+      },
+      "fusion": {
+        "n": 1000,
+        "mean": 0.03,
+        "p50": 0.03,
+        "p95": 0.04,
+        "p99": 0.06
+      },
+      "total": {
+        "n": 1000,
+        "mean": 25.39,
+        "p50": 21.41,
+        "p95": 27.93,
+        "p99": 154.2
+      }
+    },
+    "sequential": {
+      "embedding": {
+        "n": 1000,
+        "mean": 8.8,
+        "p50": 8.72,
+        "p95": 10.63,
+        "p99": 12.49
+      },
+      "qdrant": {
+        "n": 1000,
+        "mean": 9.74,
+        "p50": 9.64,
+        "p95": 10.92,
+        "p99": 11.76
+      },
+      "postgres_fts": {
+        "n": 1000,
+        "mean": 10.49,
+        "p50": 5.88,
+        "p95": 16.22,
+        "p99": 158.11
+      },
+      "fusion": {
+        "n": 1000,
+        "mean": 0.03,
+        "p50": 0.03,
+        "p95": 0.04,
+        "p99": 0.05
+      },
+      "total": {
+        "n": 1000,
+        "mean": 29.15,
+        "p50": 24.56,
+        "p95": 35.99,
+        "p99": 177.95
+      }
+    }
+  }
+}

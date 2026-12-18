@@ -1,0 +1,36 @@
+{
+  "benchmark": "retrieval_quality",
+  "commit": "76a8b55",
+  "run_at": "2026-12-18T15:12:44+00:00",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "dataset": "BEIR fiqa, qrels/test.tsv (human relevance labels)",
+  "labelled_queries": 648,
+  "avg_relevant_docs_per_query": 2.63,
+  "chunks_retrieved_per_mode": 30,
+  "results": {
+    "hybrid": {
+      "recall@5": 0.369,
+      "recall@10": 0.445,
+      "mrr@10": 0.4311,
+      "queries_with_no_results": 0
+    },
+    "vector_only": {
+      "recall@5": 0.377,
+      "recall@10": 0.4515,
+      "mrr@10": 0.4452,
+      "queries_with_no_results": 0
+    },
+    "keyword_only": {
+      "recall@5": 0.0396,
+      "recall@10": 0.0475,
+      "mrr@10": 0.0527,
+      "queries_with_no_results": 435
+    }
+  }
+}
