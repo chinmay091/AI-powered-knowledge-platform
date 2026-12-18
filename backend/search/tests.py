@@ -195,3 +195,44 @@ class TestRetrieveEndpoint:
 
         metrics = client_for(alice).get("/metrics").content.decode()
         assert 'retrieval_stage_seconds_count{stage="qdrant"}' in metrics
+
+
+# =====================================================
+# Response validator: unverified when the Gemini check cannot run
+# =====================================================
+
+class TestValidatorWhenCheckCannotRun:
+    CHUNKS = [{"filename": "a.txt", "chunk_index": 0, "content": "Twenty days of paid leave."}]
+
+    @pytest.fixture
+    def validator(self):
+        with mock.patch("search.services.validator.genai"):
+            from search.services.validator import ResponseValidator
+            return ResponseValidator()
+
+    def test_gemini_error_is_unverified_not_grounded(self, validator):
+        validator.client.models.generate_content.side_effect = RuntimeError("API key not valid")
+        out = validator._check_groundedness("Thirty days.", self.CHUNKS)
+        assert out["grounded"] is None and out["confidence"] is None
+        assert out["issues"][0].startswith("Groundedness check unavailable")
+
+    def test_unparseable_reply_is_unverified(self, validator):
+        validator.client.models.generate_content.return_value.text = "I think it is fine"
+        out = validator._check_groundedness("Thirty days.", self.CHUNKS)
+        assert out["grounded"] is None and out["confidence"] is None
+
+    def test_parseable_reply_is_used(self, validator):
+        validator.client.models.generate_content.return_value.text = (
+            '{"grounded": false, "confidence": 0.1, "issues": ["not in context"]}')
+        out = validator._check_groundedness("Thirty days.", self.CHUNKS)
+        assert out == {"grounded": False, "confidence": 0.1, "issues": ["not in context"]}
+
+    @pytest.mark.django_db
+    def test_citation_penalty_skipped_when_confidence_unknown(self, validator, user, make_workspace):
+        from documents.models import Document
+        ws = make_workspace(user, "ws-cite")
+        Document.objects.create(workspace=ws, uploaded_by=user, filename="a.txt", file_type="txt", file_key="k")
+        validator.client.models.generate_content.side_effect = RuntimeError("down")
+        out = validator.validate('See "missing.pdf" for details.', self.CHUNKS, workspace_id=str(ws.id))
+        assert out["grounded"] is None and out["confidence"] is None
+        assert any("missing.pdf" in issue for issue in out["issues"])

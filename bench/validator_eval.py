@@ -12,8 +12,8 @@ context (one chunk, as the app passes retrieved chunks):
   fabricated    the grounded answer plus one invented, specific claim          (label false)
 run calls ResponseValidator._check_groundedness (the Gemini part of validation) on each item.
 A false negative is an ungrounded answer marked grounded; a false positive is a grounded
-answer marked ungrounded. Calls that error or cannot be parsed are counted separately,
-because the validator reports those as grounded.
+answer marked ungrounded. Calls that error or cannot be parsed come back as unverified
+(grounded = None) and are counted separately.
 """
 import argparse
 import csv
@@ -99,18 +99,17 @@ def run(input_price: float, output_price: float):
     for it in items:
         chunk = {"filename": it["context_doc"], "chunk_index": 0, "content": it["context"]}
         out = validator._check_groundedness(it["answer"], [chunk])
-        failed_open = any(s.startswith(("Groundedness check unavailable", "Could not parse")) for s in out["issues"])
         rows.append({"id": it["id"], "kind": it["kind"], "label": it["label_grounded"],
-                     "predicted": out["grounded"], "failed_open": failed_open, "issues": out["issues"]})
+                     "predicted": out["grounded"], "issues": out["issues"]})
 
-    scored = [r for r in rows if not r["failed_open"]]
+    scored = [r for r in rows if r["predicted"] is not None]
     pos = [r for r in scored if r["label"]]
     neg = [r for r in scored if not r["label"]]
     fn = sum(r["predicted"] for r in neg)
     fp = sum(not r["predicted"] for r in pos)
     by_kind = {k: {"items": sum(r["kind"] == k for r in rows),
-                   "marked_grounded": sum(r["predicted"] for r in rows if r["kind"] == k),
-                   "failed_open": sum(r["failed_open"] for r in rows if r["kind"] == k)}
+                   "marked_grounded": sum(r["predicted"] is True for r in rows if r["kind"] == k),
+                   "unverified": sum(r["predicted"] is None for r in rows if r["kind"] == k)}
                for k in ["grounded", "off_topic", "fabricated"]}
     tokens_in = [u["input"] for u in usage]
     tokens_out = [u["output"] for u in usage]
@@ -121,7 +120,7 @@ def run(input_price: float, output_price: float):
         "dataset": f"bench/validator_set.jsonl ({len(items)} items built from BEIR FiQA test qrels)",
         "model": settings.GEMINI_MODEL,
         "items": len(items),
-        "failed_open": sum(r["failed_open"] for r in rows),
+        "unverified": sum(r["predicted"] is None for r in rows),
         "false_negative_rate": round(fn / len(neg), 4) if neg else None,
         "false_positive_rate": round(fp / len(pos), 4) if pos else None,
         "scored_ungrounded": len(neg),

@@ -197,7 +197,9 @@ class Agent:
         # Validate
         validation = self.validator.validate(answer, all_chunks, workspace_id)
 
-        if validation['confidence'] < 0.4:
+        if validation['confidence'] is None:
+            answer += "\n\n*Note: This answer could not be verified against the available documents.*"
+        elif validation['confidence'] < 0.4:
             answer += "\n\n*Note: This answer may not be fully supported by the available documents.*"
 
         return {
@@ -261,7 +263,9 @@ class Agent:
         # Validate
         validation = self.validator.validate(answer, chunks, workspace_id)
 
-        if validation['confidence'] < 0.4:
+        if validation['confidence'] is None:
+            answer += "\n\n*Note: This answer could not be verified against the available documents.*"
+        elif validation['confidence'] < 0.4:
             answer += "\n\n*Note: This answer may not be fully supported by the available documents.*"
 
         return {

@@ -43,7 +43,8 @@ class ResponseValidator:
             workspace_id: Optional, for verifying cited filenames exist.
 
         Returns:
-            dict with keys: confidence (float), grounded (bool), issues (list[str])
+            dict with keys: confidence (float, or None if the check could not run),
+            grounded (bool, or None if the check could not run), issues (list[str])
         """
         result = {
             "confidence": 1.0,
@@ -67,7 +68,7 @@ class ResponseValidator:
         if workspace_id:
             citation_issues = self._verify_citations(answer, workspace_id)
             result["issues"].extend(citation_issues)
-            if citation_issues:
+            if citation_issues and result["confidence"] is not None:
                 result["confidence"] = max(0.0, result["confidence"] - 0.2)
 
         return result
@@ -102,10 +103,10 @@ class ResponseValidator:
 
         except Exception as e:
             logger.warning(f"Groundedness check failed: {e}")
-            # If the check fails, don't block the response — just flag it
+            # The check did not run: report unknown rather than grounded
             return {
-                "grounded": True,
-                "confidence": 0.5,
+                "grounded": None,
+                "confidence": None,
                 "issues": [f"Groundedness check unavailable: {str(e)}"],
             }
 
@@ -127,10 +128,10 @@ class ResponseValidator:
         except (json.JSONDecodeError, ValueError, KeyError):
             pass
 
-        # Fallback: couldn't parse, assume ok but flag it
+        # Fallback: couldn't parse, so the answer is unverified
         return {
-            "grounded": True,
-            "confidence": 0.5,
+            "grounded": None,
+            "confidence": None,
             "issues": ["Could not parse groundedness check result"],
         }
 
