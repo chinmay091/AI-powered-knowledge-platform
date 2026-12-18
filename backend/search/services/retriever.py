@@ -4,6 +4,7 @@ using Reciprocal Rank Fusion (RRF) for result merging.
 """
 import time
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from sentence_transformers import SentenceTransformer
 from qdrant_client import QdrantClient
 from django.conf import settings
@@ -41,12 +42,16 @@ class Retriever:
         top_k = top_k or settings.RAG_TOP_K
         start = time.time()
 
-        # Run both searches
+        # Run both searches in parallel
         # Fetch more candidates than top_k so RRF has good coverage
         candidate_k = top_k * 3
 
-        vector_chunks = self._vector_search(query, workspace_id, candidate_k)
-        keyword_chunks = self._keyword_search(query, workspace_id, candidate_k)
+        # Vector search runs in a worker thread; keyword search (Django ORM) stays on
+        # this thread so it reuses this thread's DB connection.
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            vector_future = executor.submit(self._vector_search, query, workspace_id, candidate_k)
+            keyword_chunks = self._keyword_search(query, workspace_id, candidate_k)
+            vector_chunks = vector_future.result()
 
         # Determine search type for logging
         if vector_chunks and keyword_chunks:

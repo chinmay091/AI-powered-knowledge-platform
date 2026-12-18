@@ -1,6 +1,6 @@
 # Knowledge Platform
 
-An AI-powered Retrieval-Augmented Generation (RAG) system that lets teams upload documents, ask questions, and get accurate, citation-backed answers. The platform processes files into vector embeddings, performs hybrid search (semantic + keyword), and uses Google Gemini to generate grounded responses with built-in hallucination detection.
+An AI-powered Retrieval-Augmented Generation (RAG) system that lets teams upload documents, ask questions, and get accurate answers that cite their source files. The platform processes files into vector embeddings, performs hybrid search (semantic + keyword), and uses Google Gemini to generate grounded responses with built-in hallucination detection.
 
 ## Architecture
 
@@ -31,7 +31,7 @@ An AI-powered Retrieval-Augmented Generation (RAG) system that lets teams upload
 - **Structure-aware chunking** — splits on document headings, keeps tables intact, falls back to paragraph-level splitting for large sections
 - **Hybrid search** — Qdrant vector search + Postgres full-text search, merged via Reciprocal Rank Fusion (RRF)
 - **Intelligent query planning** — classifies queries (simple / multi-part / conversational), decomposes complex questions into sub-queries, caches repeated answers via Redis
-- **Response validation** — second Gemini call verifies answer groundedness, citation verification against workspace documents, confidence scoring
+- **Response validation** — second Gemini call verifies answer groundedness, checks that cited filenames exist in the workspace, confidence scoring
 - **Agentic RAG** — Gemini tool-calling decides when to search documents vs. answer directly
 - **Workspace isolation** — multi-tenant workspaces with user authentication (JWT)
 - **Async processing** — Celery workers handle document ingestion without blocking the API
@@ -54,7 +54,7 @@ An AI-powered Retrieval-Augmented Generation (RAG) system that lets teams upload
 
 ### Prerequisites
 
-- Python 3.11+
+- Python 3.12+
 - Docker & Docker Compose
 - Google Gemini API key
 
@@ -147,6 +147,8 @@ The app is now running at `http://127.0.0.1:8000`.
 ## How It Works
 
 ### Document Ingestion Pipeline
+One async Celery task runs these steps in sequence:
+
 1. User uploads a file → stored in MinIO
 2. Celery task extracts text (preserving tables, headings)
 3. Structure-aware chunker splits text into meaningful chunks

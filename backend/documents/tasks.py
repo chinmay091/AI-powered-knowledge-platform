@@ -8,6 +8,7 @@ import tempfile
 import logging
 
 from celery import shared_task
+from django.db import transaction
 
 from .models import Document, Chunk, DocumentStatus
 from .extractors import get_extractor
@@ -55,7 +56,8 @@ def process_document(self, document_id: str):
         qdrant_points = []
 
         for i, (chunk_info, embedding) in enumerate(zip(chunk_data, embeddings)):
-            vector_id = str(uuid.uuid4())
+            # Deterministic ID: a retry writes the same Qdrant point instead of a new one
+            vector_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{document.id}:{chunk_info['chunk_index']}"))
 
             chunk = Chunk(
                 document=document,
@@ -81,14 +83,21 @@ def process_document(self, document_id: str):
                 },
             })
 
-        Chunk.objects.bulk_create(chunks)
-        vector_store.upsert_vectors(qdrant_points)
-
-        # Populate full-text search vectors (bulk_create skips save())
+        # Idempotent store: clear anything a failed earlier attempt left behind, then
+        # write. The vector upsert is last inside the transaction, so if it fails the
+        # chunk rows roll back and no chunk exists without a vector.
         from django.contrib.postgres.search import SearchVector
-        Chunk.objects.filter(document=document).update(
-            search_vector=SearchVector('content', config='english')
-        )
+        vector_store.delete_by_document(str(document.id))
+        with transaction.atomic():
+            Chunk.objects.filter(document=document).delete()
+            Chunk.objects.bulk_create(chunks)
+
+            # Populate full-text search vectors (bulk_create skips save())
+            Chunk.objects.filter(document=document).update(
+                search_vector=SearchVector('content', config='english')
+            )
+
+            vector_store.upsert_vectors(qdrant_points)
 
         document.status = DocumentStatus.COMPLETED
         document.chunk_count = len(chunks)

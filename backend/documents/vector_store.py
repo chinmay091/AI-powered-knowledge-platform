@@ -3,7 +3,7 @@ Qdrant vector database client for storing and searching embeddings.
 """
 import uuid
 from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, VectorParams, PointStruct
+from qdrant_client.models import Distance, VectorParams, PointStruct, Filter, FieldCondition, MatchValue
 from django.conf import settings
 
 
@@ -55,11 +55,7 @@ class VectorStore:
         """Delete all vectors for a specific document."""
         self.client.delete(
             collection_name=self.collection,
-            points_selector={
-                "filter": {
-                    "must": [
-                        {"key": "document_id", "match": {"value": document_id}}
-                    ]
-                }
-            },
+            points_selector=Filter(
+                must=[FieldCondition(key="document_id", match=MatchValue(value=document_id))]
+            ),
         )
