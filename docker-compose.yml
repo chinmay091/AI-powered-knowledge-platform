@@ -59,7 +59,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    image: minio/minio:latest
+    # minio/minio was removed from Docker Hub and Quay; Chainguard builds the same server from source.
+    # It runs as non-root by default and cannot write /data, so run as root like the old image.
+    image: cgr.dev/chainguard/minio:latest
+    user: "0"
     container_name: minio
     ports:
       - "9000:9000"
