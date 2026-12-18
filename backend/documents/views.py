@@ -88,10 +88,14 @@ class DocumentDetailView(APIView):
 
     def get(self, request, document_id):
         document = get_object_or_404(Document, id=document_id)
+        if not WorkspaceMember.objects.filter(workspace=document.workspace, user=request.user).exists():
+            return Response({"message": "Not a member of this workspace"}, status=status.HTTP_403_FORBIDDEN)
         return Response(DocumentSerializer(document).data, status=status.HTTP_200_OK)
 
     def delete(self, request, document_id):
         document = get_object_or_404(Document, id=document_id)
+        if not WorkspaceMember.objects.filter(workspace=document.workspace, user=request.user).exists():
+            return Response({"message": "Not a member of this workspace"}, status=status.HTTP_403_FORBIDDEN)
 
         # Delete file from MinIO
         try:
@@ -118,6 +122,8 @@ class DocumentChunksView(APIView):
 
     def get(self, request, document_id):
         document = get_object_or_404(Document, id=document_id)
+        if not WorkspaceMember.objects.filter(workspace=document.workspace, user=request.user).exists():
+            return Response({"message": "Not a member of this workspace"}, status=status.HTTP_403_FORBIDDEN)
         chunks = Chunk.objects.filter(document=document)
         serializer = ChunkSerializer(chunks, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

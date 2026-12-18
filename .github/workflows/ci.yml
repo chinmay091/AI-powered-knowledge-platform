@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Start services
+        run: |
+          docker compose up -d
+          # Poll from the runner: the qdrant and minio images have no wget/curl for their own healthchecks
+          timeout 120 bash -c 'until docker compose exec -T postgres pg_isready -U postgres; do sleep 2; done'
+          timeout 120 bash -c 'until docker compose exec -T redis redis-cli ping; do sleep 2; done'
+          timeout 120 bash -c 'until curl -sf http://localhost:6333/healthz; do sleep 2; done'
+          timeout 120 bash -c 'until curl -sf http://localhost:9000/minio/health/live; do sleep 2; done'
+
+      - name: Install dependencies (README step 2)
+        run: |
+          # CPU-only build of the pinned torch version, to skip the CUDA packages
+          pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-all-MiniLM-L6-v2
+
+      - name: Run tests
+        working-directory: backend
+        run: python -m pytest -q

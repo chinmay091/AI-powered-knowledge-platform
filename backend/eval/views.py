@@ -35,6 +35,8 @@ class QueryFeedbackView(APIView):
 
     def get(self, request, query_id):
         query = get_object_or_404(QueryLog, id=query_id)
+        if not WorkspaceMember.objects.filter(workspace=query.workspace, user=request.user).exists():
+            return Response({"message": "Not a member of this workspace"}, status=status.HTTP_403_FORBIDDEN)
         feedback = Feedback.objects.filter(query=query)
         serializer = FeedbackSerializer(feedback, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

@@ -144,6 +144,15 @@ celery -A config worker --loglevel=info --pool=solo
 
 The app is now running at `http://127.0.0.1:8000`.
 
+### 6. Run Tests
+
+```bash
+cd backend
+python -m pytest
+```
+
+The tests need the Docker services from step 1 running. CI runs the same suite on every push (`.github/workflows/ci.yml`).
+
 ## How It Works
 
 ### Document Ingestion Pipeline
