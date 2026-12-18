@@ -153,6 +153,10 @@ python -m pytest
 
 The tests need the Docker services from step 1 running. CI runs the same suite on every push (`.github/workflows/ci.yml`).
 
+## Benchmarks
+
+Retrieval latency per stage, load tests at 1/10/50 users, retrieval quality on BEIR FiQA and ingestion throughput are in [BENCHMARKS.md](BENCHMARKS.md), each with the script that produced it. A Prometheus + Grafana stack for watching retrieval latency live starts with `docker compose --profile bench up -d --build`.
+
 ## How It Works
 
 ### Document Ingestion Pipeline
