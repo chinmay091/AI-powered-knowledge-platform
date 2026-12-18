@@ -100,16 +100,34 @@ concurrency 4 was the first one after the worker started.
 
 ## 5. Response validator
 
-Not measured. [`bench/validator_eval.py`](bench/validator_eval.py) and a drafted labelled set
-[`bench/validator_set.jsonl`](bench/validator_set.jsonl) are committed. The set has 120 items built from FiQA test
-qrels: 60 grounded, 30 off-topic and 30 with an invented claim. Its labels have not been reviewed by hand. The run
-needs a working Gemini API key; the configured key is rejected (`API_KEY_INVALID`).
+`python ../bench/validator_eval.py run --input-usd-per-m 0.30 --output-usd-per-m 2.50 --min-interval 4.5` runs the
+Gemini groundedness check (`ResponseValidator._check_groundedness`) on each item of
+[`bench/validator_set.jsonl`](bench/validator_set.jsonl). Commit `0ed4f3c`, model `gemini-3.5-flash-lite`, concurrency 1.
+Calls start at least 4.5 s apart, because the free-tier key allows 15 requests per minute.
 
-One behaviour was observed without a working key. When the Gemini call fails, `ResponseValidator` reports the answer
-as grounded (`grounded: true`, confidence 0.5) and only adds an issue string (`search/services/validator.py`, the
-`except` in `_check_groundedness`, and the parse fallback in `_parse_grounding_response`). Item `o00` (off-topic,
-labelled ungrounded) came back `grounded: true` this way. `validator_eval.py` counts these calls as `failed_open`
-and keeps them out of the false-negative and false-positive rates.
+The set has 120 items built from FiQA test qrels, with labels assigned by construction and not reviewed by hand:
+- 60 grounded: the first sentences of the context post, copied word for word.
+- 30 off-topic: a post written for a different question.
+- 30 fabricated: the grounded answer plus one invented, specific claim.
+
+| | Result |
+|---|---|
+| False-negative rate (ungrounded marked grounded) | 0 of 57 scored |
+| False-positive rate (grounded marked ungrounded) | 0 of 54 scored |
+| Unverified (`grounded: null`) | 9 of 120, all Gemini `503 UNAVAILABLE` (model overloaded) |
+| Added latency per query, p50 / p95 / p99 | 1,628 / 12,295 / 19,936 ms (mean 5,154 ms, n = 111) |
+| Tokens per call, mean | 508 input, 43 output (including thinking) |
+| Cost per query, mean | $0.00026 at paid-tier prices ($0.30 / $2.50 per 1M tokens, Google pricing page, 18 Dec 2026); $0 on the free tier used here |
+
+- The set is easy by construction: copied sentences, unrelated posts, and obvious invented numbers. 0% error rates here
+  say nothing about subtler errors such as paraphrased contradictions or partly supported claims.
+- The latency tail (p95 12 s) is Gemini response time and would add directly to every chat answer.
+- The free tier allows 15 requests per minute, and every chat answer uses several Gemini calls (planning, generation,
+  validation). So a free-tier key serves only a few answers per minute.
+- Before `117a5c7`, a failed check (error or unparseable reply) returned `grounded: true` with confidence 0.5. It now
+  returns `grounded: null` and `confidence: null`, and the agent marks the answer as not verified.
+- The default model changed from `gemini-2.5-flash` to `gemini-3.5-flash-lite` (`9dd3a53`), because Google no longer
+  serves `gemini-2.5-flash` to new API keys.
 
 ## Before and after the fixes
 

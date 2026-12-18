@@ -1,0 +1,1044 @@
+{
+  "benchmark": "validator",
+  "commit": "0ed4f3c",
+  "run_at": "2026-12-18T16:08:27+00:00",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "dataset": "bench/validator_set.jsonl (120 items built from BEIR FiQA test qrels)",
+  "model": "gemini-3.5-flash-lite",
+  "items": 120,
+  "unverified": 9,
+  "false_negative_rate": 0.0,
+  "false_positive_rate": 0.0,
+  "scored_ungrounded": 57,
+  "scored_grounded": 54,
+  "by_kind": {
+    "grounded": {
+      "items": 60,
+      "marked_grounded": 54,
+      "unverified": 6
+    },
+    "off_topic": {
+      "items": 30,
+      "marked_grounded": 0,
+      "unverified": 1
+    },
+    "fabricated": {
+      "items": 30,
+      "marked_grounded": 0,
+      "unverified": 2
+    }
+  },
+  "added_latency_ms": {
+    "n": 111,
+    "mean": 5154.43,
+    "p50": 1628.19,
+    "p95": 12294.72,
+    "p99": 19936.36
+  },
+  "tokens_per_call": {
+    "input": {
+      "n": 111,
+      "mean": 507.67,
+      "p50": 458.0,
+      "p95": 899.5,
+      "p99": 1024.8
+    },
+    "output_incl_thinking": {
+      "n": 111,
+      "mean": 42.73,
+      "p50": 50.0,
+      "p95": 75.0,
+      "p99": 81.7
+    }
+  },
+  "price_usd_per_million_tokens": {
+    "input": 0.3,
+    "output": 2.5
+  },
+  "cost_usd_per_query_mean": 0.000259,
+  "concurrency": 1,
+  "min_seconds_between_calls": 4.5,
+  "rows": [
+    {
+      "id": "g00",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o00",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses salespeople, deals, and purchasing pressures, which is completely unrelated to the context about depositing third-party checks at a bank."
+      ]
+    },
+    {
+      "id": "f00",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes information about the IRS raising a limit to $4,750 in 2019, which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g01",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o01",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses the accounting equation, assets, liabilities, owner's equity, and investing money into a bank, none of which appear in the context. The context is about filling out a money order, mailing it, and keeping records/receipts."
+      ]
+    },
+    {
+      "id": "f01",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": null,
+      "issues": [
+        "Groundedness check unavailable: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+      ]
+    },
+    {
+      "id": "g02",
+      "kind": "grounded",
+      "label": true,
+      "predicted": null,
+      "issues": [
+        "Groundedness check unavailable: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+      ]
+    },
+    {
+      "id": "o02",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses income tax, Canadians, tax-advantaged retirement savings plans, charitable donations, and mortgages, none of which appear anywhere in the context. The context is strictly about merging LLCs, EINs, converting to an S Corp, and opening a bank account."
+      ]
+    },
+    {
+      "id": "f02",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer introduces information about 'Section 1256' and a 'flat 15% rate' which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g03",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o03",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses personal purchases, hardware stores, home repair, hobby tools, department stores, and ATM withdrawals, none of which appear anywhere in the context."
+      ]
+    },
+    {
+      "id": "f03",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes the sentence 'Most brokers charge a fixed fee of $12.50 for this.', which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g04",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o04",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": null,
+      "issues": [
+        "Groundedness check unavailable: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+      ]
+    },
+    {
+      "id": "f04",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a sentence about Vanguard returning 9.3% per year from 1990 to 2010, which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g05",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o05",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer talks about using the 'Transfer category', linking credit cards and bank accounts in Mint, and netting transactions to $0, none of which appear anywhere in the context."
+      ]
+    },
+    {
+      "id": "f05",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes information about the IRS raising a limit to $4,750 in 2019, which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g06",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o06",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer talks about account entries, Quickbooks, balance sheets, and income statements, none of which appear anywhere in the context."
+      ]
+    },
+    {
+      "id": "f06",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a claim about a '2017 Federal Reserve study found that 62% of households do this' which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g07",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o07",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses international tax regulations, home-office deductions, rates, heating, and insurance, none of which appear anywhere in the provided context."
+      ]
+    },
+    {
+      "id": "f07",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes information about 'Section 1256' and a 'flat 15% rate' which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g08",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o08",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer contains information about emergency funds, 401(k) or IRA, investments, and buying a house, none of which appear in the context."
+      ]
+    },
+    {
+      "id": "f08",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a claim about brokers charging a fixed fee of $12.50, which is not present in the context."
+      ]
+    },
+    {
+      "id": "g09",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o09",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses upstream/downstream business relationships, plantations, manufacturing, and vertical integration, none of which appear anywhere in the context. The context is about 1099 tax forms, corporations, and filing form 1120S."
+      ]
+    },
+    {
+      "id": "f09",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer contains hallucinated information at the end ('Vanguard reported that this strategy returned 9.3% per year from 1990 to 2010') which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g10",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o10",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses FHA loans, credit scores, and rent-to-own agreements, none of which are mentioned in the provided context."
+      ]
+    },
+    {
+      "id": "f10",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer introduces information about the IRS raising a limit to $4,750 in 2019, which is completely absent from the provided context."
+      ]
+    },
+    {
+      "id": "g11",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o11",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses 1099-G state tax refunds, itemized deductions, and standard deductions, none of which are mentioned in the context (the context is about depositing $3,500 each month into a brokerage account and investing in index funds)."
+      ]
+    },
+    {
+      "id": "f11",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a claim about a '2017 Federal Reserve study found that 62% of households do this' which is completely absent from the provided context."
+      ]
+    },
+    {
+      "id": "g12",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o12",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses IRS Schedule C, sole proprietorships, and tax reporting, none of which appear or are mentioned in the provided context."
+      ]
+    },
+    {
+      "id": "f12",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a fabricated sentence about 'Section 1256 this is always taxed at a flat 15% rate' which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g13",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o13",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses loans, foreclosure, and banks selling property, which are completely unrelated to the provided context about business pricing, liquidation value, and EBITDA multiples for a B&B."
+      ]
+    },
+    {
+      "id": "f13",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer claims that 'Most brokers charge a fixed fee of $12.50 for this', which is not mentioned anywhere in the context."
+      ]
+    },
+    {
+      "id": "g14",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o14",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer talks about US middle-income families, investing, $70,000/year, 6% returns, and reaching a million dollars, none of which appear anywhere in the context.",
+        "The context is about accounting for business funds, loans, capital contributions, and QuickBooks journal entries before opening a dedicated business bank account."
+      ]
+    },
+    {
+      "id": "f14",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes external information about Vanguard returning 9.3% per year from 1990 to 2010, which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g15",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o15",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses US tax obligations for non-US nationals/residents earning income from US employers, which is completely absent from the provided context about calling the IRS regarding an LLC EIN and tax forms (940/941)."
+      ]
+    },
+    {
+      "id": "f15",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a sentence about raising a limit to $4,750 in 2019, which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g16",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o16",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses a $50k amount, income taxes, FICA taxes, self-employment, cost basis, and investments, none of which appear anywhere in the context."
+      ]
+    },
+    {
+      "id": "f16",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a statistic ('A 2017 Federal Reserve study found that 62% of households do this.') that is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g17",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o17",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses per diems, company reimbursements, and expenses, none of which appear anywhere in the context."
+      ]
+    },
+    {
+      "id": "f17",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes information about 'Section 1256' and being 'taxed at a flat 15% rate' which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g18",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o18",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer talks about types of average, the mode, the median, and the average investor, none of which appear anywhere in the context."
+      ]
+    },
+    {
+      "id": "f18",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes information about brokers charging a fixed fee of $12.50, which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g19",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o19",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses federal taxes, charitable donations, IRA contributions, selling stocks, and an Excel 1040 spreadsheet, none of which appear in the context."
+      ]
+    },
+    {
+      "id": "f19",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a claim about Vanguard returning 9.3% per year from 1990 to 2010, which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g20",
+      "kind": "grounded",
+      "label": true,
+      "predicted": null,
+      "issues": [
+        "Groundedness check unavailable: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+      ]
+    },
+    {
+      "id": "o20",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses commissions, stock trading, and buying/selling stocks, which are completely unrelated to the context about business valuation, risk, contributions, and getting agreements in writing."
+      ]
+    },
+    {
+      "id": "f20",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a sentence about the IRS raising a limit to $4,750 in 2019, which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g21",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o21",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses payments from banks, loyalty programs, and keeping bank accounts open for reward points, none of which are mentioned in the context."
+      ]
+    },
+    {
+      "id": "f21",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": null,
+      "issues": [
+        "Groundedness check unavailable: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+      ]
+    },
+    {
+      "id": "g22",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o22",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer talks about being in the landscaping business, accounting, and spreadsheets, which has no relation to the context about a $15 credit card charge and potential fraud."
+      ]
+    },
+    {
+      "id": "f22",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a claim about Section 1256 and a 15% tax rate that is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g23",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o23",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses start-up expenses, tax deductions, and amortizing expenses over 180 months, which is completely absent from the provided context."
+      ]
+    },
+    {
+      "id": "f23",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a sentence about broker fees ('Most brokers charge a fixed fee of $12.50 for this.') that is completely missing from the context."
+      ]
+    },
+    {
+      "id": "g24",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o24",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer is completely unrelated to the provided context, which discusses investing and Warren Buffett, whereas the answer discusses keeping a website running after death through a non-profit or foundation."
+      ]
+    },
+    {
+      "id": "f24",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a claim about Vanguard reporting a 9.3% return from 1990 to 2010, which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g25",
+      "kind": "grounded",
+      "label": true,
+      "predicted": null,
+      "issues": [
+        "Groundedness check unavailable: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+      ]
+    },
+    {
+      "id": "o25",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer talks about addresses, former tenants, and paperwork filings, none of which appear anywhere in the context. The context is exclusively about 0% bonds, par value, capital gains, and taxes."
+      ]
+    },
+    {
+      "id": "f25",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The sentence 'The IRS raised this limit to $4,750 in 2019.' is not present in the context."
+      ]
+    },
+    {
+      "id": "g26",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o26",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses QuickBooks, PM and PH companies, and spreadsheets, none of which are mentioned in the context.",
+        "The context is about SEC filings, 10-K, Form 4, and investing, which is completely unrelated to the answer."
+      ]
+    },
+    {
+      "id": "f26",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a claim about a '2017 Federal Reserve study found that 62% of households do this' which is completely absent from the provided context."
+      ]
+    },
+    {
+      "id": "g27",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o27",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses mail, official envelopes, VA and FHA loans, and mortgage interest rates, none of which are mentioned in the context (which is about state taxes, rounding errors, and QuickBooks)."
+      ]
+    },
+    {
+      "id": "f27",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer adds information about 'Section 1256' and a 'flat 15% rate' which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g28",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o28",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses separating freelance accounts from personal accounts, choosing between current and savings accounts, and term deposits, none of which are mentioned in the context.",
+        "The context is about credit scores, credit utilization, annual fees, and keeping credit cards active, which are entirely absent from the answer."
+      ]
+    },
+    {
+      "id": "f28",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes information about brokers charging a fixed fee of $12.50, which is not present in the context."
+      ]
+    },
+    {
+      "id": "g29",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "o29",
+      "kind": "off_topic",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer discusses state taxes, Italy, US tax treaties, and the Foreign Earned Income Exclusion, none of which appear in the provided context about early withdrawal penalties for Time Certificates of Deposit (CDs)."
+      ]
+    },
+    {
+      "id": "f29",
+      "kind": "fabricated",
+      "label": false,
+      "predicted": false,
+      "issues": [
+        "The answer includes a claim about Vanguard reporting a strategy that returned 9.3% per year from 1990 to 2010, which is completely absent from the context."
+      ]
+    },
+    {
+      "id": "g30",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g31",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g32",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g33",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g34",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g35",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g36",
+      "kind": "grounded",
+      "label": true,
+      "predicted": null,
+      "issues": [
+        "Groundedness check unavailable: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+      ]
+    },
+    {
+      "id": "g37",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g38",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g39",
+      "kind": "grounded",
+      "label": true,
+      "predicted": null,
+      "issues": [
+        "Groundedness check unavailable: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+      ]
+    },
+    {
+      "id": "g40",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g41",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g42",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g43",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g44",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g45",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g46",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g47",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g48",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g49",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g50",
+      "kind": "grounded",
+      "label": true,
+      "predicted": null,
+      "issues": [
+        "Groundedness check unavailable: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+      ]
+    },
+    {
+      "id": "g51",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g52",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g53",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g54",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g55",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g56",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g57",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g58",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    },
+    {
+      "id": "g59",
+      "kind": "grounded",
+      "label": true,
+      "predicted": true,
+      "issues": []
+    }
+  ]
+}
