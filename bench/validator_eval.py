@@ -3,7 +3,7 @@
     docker compose --profile bench run --rm api python ../bench/validator_eval.py draft
     (review bench/validator_set.jsonl by hand)
     docker compose --profile bench run --rm api python ../bench/validator_eval.py run \
-        --input-usd-per-m <price> --output-usd-per-m <price>
+        --input-usd-per-m <price> --output-usd-per-m <price> [--min-interval 4.5]
 
 draft builds the set from FiQA test queries, using one human-labelled relevant post as the
 context (one chunk, as the app passes retrieved chunks):
@@ -75,7 +75,7 @@ def draft(dataset: str):
     print(f"wrote {SET.relative_to(REPO)}: {len(items)} items")
 
 
-def run(input_price: float, output_price: float):
+def run(input_price: float, output_price: float, min_interval: float):
     setup_django()
     from django.conf import settings
     from search.services.validator import ResponseValidator
@@ -96,7 +96,11 @@ def run(input_price: float, output_price: float):
     validator.client.models.generate_content = timed_generate
 
     rows = []
+    last_call = 0.0
     for it in items:
+        # Space calls out to stay under a requests-per-minute quota (free tier: 15/min)
+        time.sleep(max(0.0, last_call + min_interval - time.perf_counter()))
+        last_call = time.perf_counter()
         chunk = {"filename": it["context_doc"], "chunk_index": 0, "content": it["context"]}
         out = validator._check_groundedness(it["answer"], [chunk])
         rows.append({"id": it["id"], "kind": it["kind"], "label": it["label_grounded"],
@@ -131,6 +135,7 @@ def run(input_price: float, output_price: float):
         "price_usd_per_million_tokens": {"input": input_price, "output": output_price},
         "cost_usd_per_query_mean": round(sum(cost) / len(cost), 6) if cost else None,
         "concurrency": 1,
+        "min_seconds_between_calls": min_interval,
         "rows": rows,
     })
 
@@ -143,11 +148,12 @@ def main():
     r = sub.add_parser("run")
     r.add_argument("--input-usd-per-m", type=float, required=True)
     r.add_argument("--output-usd-per-m", type=float, required=True)
+    r.add_argument("--min-interval", type=float, default=0.0, help="seconds between call starts")
     args = parser.parse_args()
     if args.cmd == "draft":
         draft(args.dataset)
     else:
-        run(args.input_usd_per_m, args.output_usd_per_m)
+        run(args.input_usd_per_m, args.output_usd_per_m, args.min_interval)
 
 
 if __name__ == "__main__":
