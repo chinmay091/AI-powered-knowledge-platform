@@ -223,6 +223,11 @@ class TestChunkSizeLimit:
         text = header + "\n| 1 | " + "A long answer sentence. " * 150 + "|"
         self.assert_within_limit(chunker.chunk(text), text)
 
+    def test_overlap_paragraph_does_not_push_chunk_over_limit(self, chunker):
+        long_para = " ".join(["word"] * 290)  # 1,449 chars
+        text = "a" * 1000 + "\n\n" + "short overlap paragraph " * 4 + "\n\n" + long_para
+        self.assert_within_limit(chunker.chunk(text), text)
+
     def test_small_text_stays_one_chunk(self, chunker):
         text = "# Title\nA short section."
         chunks = chunker.chunk(text)

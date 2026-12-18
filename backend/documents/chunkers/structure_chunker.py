@@ -152,7 +152,9 @@ class StructureAwareChunker:
                 chunks.append("\n\n".join(current))
                 # Keep overlap by retaining some context
                 overlap_text = current[-1] if current else ""
-                current = [overlap_text] if len(overlap_text) < self.chunk_overlap else []
+                keep = (len(overlap_text) < self.chunk_overlap
+                        and len(overlap_text) + 2 + len(para) <= self.max_chunk_size)
+                current = [overlap_text] if keep else []
                 current_len = sum(len(c) for c in current)
 
             current.append(para)
