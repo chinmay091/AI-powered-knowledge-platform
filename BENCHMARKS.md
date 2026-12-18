@@ -100,10 +100,16 @@ concurrency 4 was the first one after the worker started.
 
 ## 5. Response validator
 
-Not run yet. [`bench/validator_eval.py`](bench/validator_eval.py) and the drafted labelled set
-[`bench/validator_set.jsonl`](bench/validator_set.jsonl) are committed. The set has 120 items: 60 grounded,
-30 off-topic and 30 with an invented claim. Every label needs review before running, and running needs a Gemini
-API key that has not been exposed.
+Not measured. [`bench/validator_eval.py`](bench/validator_eval.py) and a drafted labelled set
+[`bench/validator_set.jsonl`](bench/validator_set.jsonl) are committed. The set has 120 items built from FiQA test
+qrels: 60 grounded, 30 off-topic and 30 with an invented claim. Its labels have not been reviewed by hand. The run
+needs a working Gemini API key; the configured key is rejected (`API_KEY_INVALID`).
+
+One behaviour was observed without a working key. When the Gemini call fails, `ResponseValidator` reports the answer
+as grounded (`grounded: true`, confidence 0.5) and only adds an issue string (`search/services/validator.py`, the
+`except` in `_check_groundedness`, and the parse fallback in `_parse_grounding_response`). Item `o00` (off-topic,
+labelled ungrounded) came back `grounded: true` this way. `validator_eval.py` counts these calls as `failed_open`
+and keeps them out of the false-negative and false-positive rates.
 
 ## Before and after the fixes
 
